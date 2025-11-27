@@ -13,7 +13,6 @@ const server = net.createServer((socket) => {
 
   socket.on("data", (data) => {
     const request = data.toString();
-    console.log("request", request);
     const path = request.split(" ")[1];
     if (path === "/") {
       socket.write("HTTP/1.1 200 OK\r\n\r\n");
