@@ -5,8 +5,6 @@ console.log("Logs from your program will appear here!");
 
 // TODO: Uncomment the code below to pass the first stage
 const server = net.createServer((socket) => {
-
-    console.log("socket path", socket.remoteAddress, socket.remotePort);
   socket.on("close", () => {
     socket.end();
   });
@@ -21,7 +19,6 @@ const server = net.createServer((socket) => {
     }
     
   });
-  socket.write("HTTP/1.1 200 OK\r\n\r\n")
 });
 
 server.listen(4221, "localhost");
