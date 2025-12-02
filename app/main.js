@@ -31,13 +31,13 @@ const server = net.createServer((socket) => {
                 socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                 break;
             case path.startsWith("/files/"):
-                const filePath =  "tmp/" + path.slice(6);
-                const fileContent = fs.readFileSync(filePath, "utf8");
-                if (!fileContent) {
+                const filePath =  "tmp/" + path.slice(7);
+                try {
+                    const fileContent = fs.readFileSync(filePath, "utf8");
+                    socket.write(`HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: ${fileContent.length}\r\n\r\n${fileContent}`);
+                } catch (error) {
                     socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
-                    break;
                 }
-                socket.write(`HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: ${fileContent.length}\r\n\r\n${fileContent}`);
                 break;
 
             default:
