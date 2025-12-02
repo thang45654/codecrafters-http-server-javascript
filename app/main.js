@@ -1,4 +1,5 @@
 const net = require("net");
+const fs = require("fs");
 
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 console.log("Logs from your program will appear here!");
@@ -29,6 +30,16 @@ const server = net.createServer((socket) => {
                 console.log("echoAfter", echoAfter);
                 socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                 break;
+            case path.startsWith("/files/"):
+                const filePath =  "tmp/" + path.slice(6);
+                const fileContent = fs.readFileSync(filePath, "utf8");
+                if (!fileContent) {
+                    socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
+                    break;
+                }
+                socket.write(`HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: ${fileContent.length}\r\n\r\n${fileContent}`);
+                break;
+
             default:
                 socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
                 break;
