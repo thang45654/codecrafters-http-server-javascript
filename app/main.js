@@ -42,7 +42,8 @@ const server = net.createServer((socket) => {
                 const validEncodings = ["gzip", "deflate", "br"];
                 const echoAfter = path.slice(6);
                 const acceptEncoding = request.getHeadersByKey("Accept-Encoding");
-                const encodings = acceptEncoding.split(",")[0];
+                const encodings = acceptEncoding.split(",").map(encoding => encoding.trim());
+                console.log("encodings", encodings);
                 let returnEncoding = null;
                 for (const encoding of encodings) {
                     if (validEncodings.includes(encoding)) {
