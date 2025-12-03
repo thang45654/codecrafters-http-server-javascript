@@ -27,6 +27,7 @@ const server = net.createServer((socket) => {
     socket.on("data", (data) => {
         const request = data.toString();
         const headers = request.split("\r\n");
+        const method = getRequestMethod(headers);
         const path = getHeadersByKey(headers, 0);
         console.log("path", path);
 
@@ -44,7 +45,18 @@ const server = net.createServer((socket) => {
                 console.log("echoAfter", echoAfter);
                 socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                 break;
-            case path.startsWith("/files/"):
+            case path.startsWith("/files/") && method === "POST": {
+                const contentType = getHeadersByKey(headers, "Content-Type");
+                const filePath = directory + path.slice(7);
+                try {
+                    fs.writeFileSync(filePath, contentType);
+                    socket.write("HTTP/1.1 201 Created\r\n\r\n");
+                } catch (error) {
+                    socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
+                }
+                break;
+            }
+            case path.startsWith("/files/"): {
                 const filePath = directory + path.slice(7);
                 try {
                     const fileContent = fs.readFileSync(filePath, "utf8");
@@ -53,6 +65,7 @@ const server = net.createServer((socket) => {
                     socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
                 }
                 break;
+            }
 
             default:
                 socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
@@ -72,6 +85,10 @@ const getHeadersByKey = (headers, key) => {
         }
     })
     return headerValue;
+}
+
+const getRequestMethod = (headers) => {
+    return headers[0].split(" ")[0];
 }
 
 const isNumeric = (value) => {
