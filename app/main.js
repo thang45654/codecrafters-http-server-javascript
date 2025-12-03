@@ -1,5 +1,6 @@
 const net = require("net");
 const fs = require("fs");
+const zlib = require("zlib");
 
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 console.log("Logs from your program will appear here!");
@@ -51,11 +52,14 @@ const server = net.createServer((socket) => {
                             break;
                         }
                     }
-                    console.log("returnEncoding", returnEncoding);
                     if (returnEncoding) {
-                        socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: ${returnEncoding}\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
+                        console.log("returnEncoding", returnEncoding);
+                        const compressed = zlib.gzipSync(echoAfter);
+
+                        socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: ${returnEncoding}\r\nContent-Length: ${compressed.length}\r\n\r\n`);
+                        socket.write(compressed);
                         break;
-                    }else {
+                    } else {
                         socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                         break;
                     }
