@@ -33,6 +33,7 @@ const server = net.createServer((socket) => {
         const isCloseConnection = request.getHeadersByKey("Connection") === "close";
 
         if (isCloseConnection) {
+            socket.write("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n");
             socket.end();
             return;
         }
