@@ -39,13 +39,19 @@ const server = net.createServer((socket) => {
                 socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${userAgent.length}\r\n\r\n${userAgent}`);
                 break;
             case path.startsWith("/echo/"):
+                const validEncodings = ["gzip", "deflate", "br"];
                 const echoAfter = path.slice(6);
                 const acceptEncoding = request.getHeadersByKey("Accept-Encoding");
-                if (acceptEncoding === "gzip") {
-                    socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
-                    break;
-                }else if (acceptEncoding !== "gzip") {
-                    socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
+                const encodings = acceptEncoding.split(",")[0];
+                let returnEncoding = null;
+                for (const encoding of encodings) {
+                    if (validEncodings.includes(encoding)) {
+                        returnEncoding = encoding;
+                        break;
+                    }
+                }
+                if (returnEncoding) {
+                    socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: ${returnEncoding}\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                     break;
                 }else {
                     socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
