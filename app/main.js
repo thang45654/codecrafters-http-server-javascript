@@ -4,6 +4,20 @@ const fs = require("fs");
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 console.log("Logs from your program will appear here!");
 
+// Parse command line arguments for --directory
+let directory = "tmp/";
+const args = process.argv;
+for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--directory" && i + 1 < args.length) {
+        directory = args[i + 1];
+        // Ensure directory ends with /
+        if (!directory.endsWith("/")) {
+            directory += "/";
+        }
+        break;
+    }
+}
+
 // TODO: Uncomment the code below to pass the first stage
 const server = net.createServer((socket) => {
     socket.on("close", () => {
@@ -31,7 +45,7 @@ const server = net.createServer((socket) => {
                 socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                 break;
             case path.startsWith("/files/"):
-                const filePath =  "tmp/" + path.slice(7);
+                const filePath = directory + path.slice(7);
                 try {
                     const fileContent = fs.readFileSync(filePath, "utf8");
                     socket.write(`HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: ${fileContent.length}\r\n\r\n${fileContent}`);
