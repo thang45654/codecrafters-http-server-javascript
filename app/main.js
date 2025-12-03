@@ -42,10 +42,10 @@ const server = net.createServer((socket) => {
                 const echoAfter = path.slice(6);
                 const acceptEncoding = request.getHeadersByKey("Accept-Encoding");
                 if (acceptEncoding === "gzip") {
-                    socket.write("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}");
+                    socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                     break;
                 }else if (acceptEncoding !== "gzip") {
-                    socket.write("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: invalid-encoding\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}");
+                    socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                     break;
                 }else {
                     socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
