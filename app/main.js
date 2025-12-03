@@ -29,7 +29,6 @@ const server = net.createServer((socket) => {
         const request = new Request(data.toString().split("\r\n"));
         const method = request.method();
         const path = request.getHeadersByKey(0);
-        console.log("path", path);
 
         switch (true) {
             case path === "/":
@@ -41,8 +40,17 @@ const server = net.createServer((socket) => {
                 break;
             case path.startsWith("/echo/"):
                 const echoAfter = path.slice(6);
-                socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
-                break;
+                const acceptEncoding = request.getHeadersByKey("Accept-Encoding");
+                if (acceptEncoding === "gzip") {
+                    socket.write("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: gzip\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}");
+                    break;
+                }else if (acceptEncoding !== "gzip") {
+                    socket.write("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: invalid-encoding\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}");
+                    break;
+                }else {
+                    socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
+                    break;
+                }
             case path.startsWith("/files/") && method === "POST": {
                 const contentType = request.getHeadersByKey("Content-Type");
                 if (contentType === 'application/octet-stream') {
