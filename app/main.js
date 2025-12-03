@@ -51,8 +51,12 @@ const server = net.createServer((socket) => {
                             break;
                         }
                     }
+                    console.log("returnEncoding", returnEncoding);
                     if (returnEncoding) {
                         socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Encoding: ${returnEncoding}\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
+                        break;
+                    }else {
+                        socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                         break;
                     }
                 } else {
