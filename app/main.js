@@ -20,15 +20,15 @@ for (let i = 0; i < args.length; i++) {
 
 // TODO: Uncomment the code below to pass the first stage
 const server = net.createServer((socket) => {
+
     socket.on("close", () => {
         socket.end();
     });
 
     socket.on("data", (data) => {
-        const request = data.toString();
-        const headers = request.split("\r\n");
-        const method = getRequestMethod(headers);
-        const path = getHeadersByKey(headers, 0);
+        const request = new Request(data.toString().split("\r\n"));
+        const method = request.method();
+        const path = request.getHeadersByKey(0);
         console.log("path", path);
 
         switch (true) {
@@ -36,24 +36,26 @@ const server = net.createServer((socket) => {
                 socket.write("HTTP/1.1 200 OK\r\n\r\n");
                 break;
             case path === "/user-agent":
-                const userAgent = getHeadersByKey(headers, "User-Agent");
-                console.log("userAgent", userAgent);
+                const userAgent = request.getHeadersByKey("User-Agent");
                 socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${userAgent.length}\r\n\r\n${userAgent}`);
                 break;
             case path.startsWith("/echo/"):
                 const echoAfter = path.slice(6);
-                console.log("echoAfter", echoAfter);
                 socket.write(`HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: ${echoAfter.length}\r\n\r\n${echoAfter}`);
                 break;
             case path.startsWith("/files/") && method === "POST": {
-                const contentType = getHeadersByKey(headers, "Content-Type");
-                const filePath = directory + path.slice(7);
-                try {
-                    fs.writeFileSync(filePath, contentType);
-                    socket.write("HTTP/1.1 201 Created\r\n\r\n");
-                } catch (error) {
-                    socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
+                const contentType = request.getHeadersByKey("Content-Type");
+                if (contentType === 'application/octet-stream') {
+                    const filePath = directory + path.slice(7);
+                    try {
+                        fs.writeFileSync(filePath, request.body());
+                        socket.write("HTTP/1.1 201 Created\r\n\r\n");
+                    } catch (error) {
+                        socket.write("HTTP/1.1 404 Not Found\r\n\r\n");
+                    }
+                    break;
                 }
+                socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
                 break;
             }
             case path.startsWith("/files/"): {
@@ -74,21 +76,28 @@ const server = net.createServer((socket) => {
     });
 });
 
-const getHeadersByKey = (headers, key) => {
-    let headerValue = null;
-    headers.forEach((header, index) => {
-        if (isNumeric(key) && key === index) {
-            headerValue = header.split(" ")[1];
-        }
-        if (header.startsWith(key)) {
-            headerValue = header.split(": ")[1];
-        }
-    })
-    return headerValue;
-}
-
-const getRequestMethod = (headers) => {
-    return headers[0].split(" ")[0];
+class Request {
+    constructor(headers) {
+        this.headers = headers;
+    }
+    getHeadersByKey(key) {
+        let headerValue = null;
+        this.headers.forEach((header, index) => {
+            if (isNumeric(key) && key === index) {
+                headerValue = header.split(" ")[1];
+            }
+            if (header.startsWith(key)) {
+                headerValue = header.split(": ")[1];
+            }
+        })
+        return headerValue;
+    }
+    body() {
+        return this.headers[this.headers.length - 1];
+    }
+    method() {
+        return this.headers[0].split(" ")[0];
+    }
 }
 
 const isNumeric = (value) => {
