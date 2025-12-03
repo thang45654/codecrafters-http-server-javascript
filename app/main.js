@@ -30,7 +30,12 @@ const server = net.createServer((socket) => {
         const request = new Request(data.toString().split("\r\n"));
         const method = request.method();
         const path = request.getHeadersByKey(0);
+        const isCloseConnection = request.getHeadersByKey("Connection") === "close";
 
+        if (isCloseConnection) {
+            socket.end();
+            return;
+        }
         switch (true) {
             case path === "/":
                 socket.write("HTTP/1.1 200 OK\r\n\r\n");
